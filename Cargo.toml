@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "steps/*"]
+
+[workspace.package]
+edition = "2024"
+
+[workspace.dependencies]
+cudarc = { version = "0.19", default-features = false, features = [
+    "std",
+    "driver",
+    "nvrtc",
+    "cublas",
+    "cuda-version-from-build-system",
+    "dynamic-loading",
+] }
+safetensors = "0.8"
+tensor = { path = "crates/tensor" }
+harness = { path = "crates/harness" }
+ptx-build = { path = "crates/ptx-build" }
