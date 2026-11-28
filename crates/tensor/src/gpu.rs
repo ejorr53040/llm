@@ -11,62 +11,70 @@ use crate::Tensor;
 
 /// One GPU: a context and the stream all work is queued on.
 pub struct Gpu {
-    // step 0: your fields
+    ctx: Arc<CudaContext>,
+    stream: Arc<CudaStream>,
 }
 
 impl Gpu {
     /// Opens device 0.
     pub fn new() -> Result<Gpu, DriverError> {
-        todo!("step 0")
+        let ctx = CudaContext::new(0)?;
+        let stream = ctx.default_stream();
+        Ok(Gpu { ctx, stream })
     }
 
     pub fn ctx(&self) -> &Arc<CudaContext> {
-        todo!("step 0")
+        &self.ctx
     }
 
     pub fn stream(&self) -> &Arc<CudaStream> {
-        todo!("step 0")
+        &self.stream
     }
 }
 
 /// A contiguous, row-major tensor in device memory.
 pub struct GpuTensor {
-    // step 0: your fields
+    buf: CudaSlice<f32>,
+    shape: Vec<usize>,
 }
 
 impl GpuTensor {
     /// Allocates a zero-filled device tensor.
     pub fn zeros(gpu: &Gpu, shape: &[usize]) -> Result<GpuTensor, DriverError> {
-        todo!("step 0")
+        let buf = gpu.stream.alloc_zeros::<f32>(shape.iter().product())?;
+        Ok(GpuTensor { buf, shape: shape.to_vec() })
     }
 
     pub fn shape(&self) -> &[usize] {
-        todo!("step 0")
+        &self.shape
     }
 
     pub fn numel(&self) -> usize {
-        todo!("step 0")
+        self.shape.iter().product()
     }
 
     /// Device buffer, for passing to kernels as an input.
     pub fn buf(&self) -> &CudaSlice<f32> {
-        todo!("step 0")
+        &self.buf
     }
 
     /// Device buffer, for passing to kernels as an output.
     pub fn buf_mut(&mut self) -> &mut CudaSlice<f32> {
-        todo!("step 0")
+        &mut self.buf
     }
 
     /// Copies back to the host as a contiguous `Tensor`.
     pub fn to_cpu(&self, gpu: &Gpu) -> Result<Tensor, DriverError> {
-        todo!("step 0")
+        let data = gpu.stream.clone_dtoh(&self.buf)?;
+        Ok(Tensor::from_vec(data, &self.shape).expect("device buffer length matches shape"))
     }
 }
 
 impl Tensor {
     /// Copies to the device. Non-contiguous tensors (e.g. after `t()`) arrive in row-major order.
     pub fn to_gpu(&self, gpu: &Gpu) -> Result<GpuTensor, DriverError> {
-        todo!("step 0")
+        let host = self.clone().contiguous();
+        let buf = gpu.stream.clone_htod(host.data())?;
+        Ok(GpuTensor { buf, shape: host.shape().to_vec() })
     }
 }

@@ -46,13 +46,24 @@ impl Kernels {
 
     /// Writes `a + b` into `out`, which the caller allocates (so loops can reuse buffers).
     /// Panics unless all three shapes match. Returns once the launch is queued, not finished.
-    pub fn add(&self, gpu: &Gpu, a: &GpuTensor, b: &GpuTensor, out: &mut GpuTensor) -> Result<(), DriverError> {
+    pub fn add(
+        &self,
+        gpu: &Gpu,
+        a: &GpuTensor,
+        b: &GpuTensor,
+        out: &mut GpuTensor,
+    ) -> Result<(), DriverError> {
         todo!("step 0")
     }
 
     /// `x` and `out` are `[rows, cols]`, `bias` is `[cols]`. Panics on bad shapes.
-    pub fn add_bias(&self, gpu: &Gpu, x: &GpuTensor, bias: &GpuTensor, out: &mut GpuTensor) -> Result<(), DriverError> {
+    pub fn add_bias(
+        &self,
+        gpu: &Gpu,
+        x: &GpuTensor,
+        bias: &GpuTensor,
+        out: &mut GpuTensor,
+    ) -> Result<(), DriverError> {
         todo!("step 0")
     }
 }
-
