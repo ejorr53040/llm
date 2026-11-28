@@ -46,6 +46,37 @@ Specs are written one step ahead, so later starter code matches the `tensor` API
 
 Large steps (10–12) get split into sub-steps when their specs are written.
 
+## After the capstone: a VLA for terrain (tentative)
+
+Long-term goal: a small vision-language-action model, built on this library, that drives a Pollen
+Robotics Microduck through terrain (`~/cs/terrain`). The duck runs its own RL policies onboard at
+50 Hz (walk with velocity tracking, sit/stand, kick, grab, get up), so the VLA doesn't output
+joint angles. At a few Hz it outputs the same high-level commands a person sends through
+terrain: a walk velocity (forward, sideways, turn) and a behavior to trigger. This is the split pi0
+(VLM + action expert) and Helix (S2/S1) use.
+
+- **Inputs:** the duck's camera, a language instruction, IMU / proprioception.
+- **Heads:** a velocity head (regression or binned tokens, predicting a chunk of future commands)
+  and a behavior classification head.
+- **Data:** episodes recorded while a person drives the duck by hand in terrain (camera, IMU, the
+  commands given, the instruction). Recorded in the LeRobot dataset format so a PyTorch baseline
+  can be trained first; that baseline is what this library's implementation must match.
+- **Sim:** MuJoCo (the duck's own twin) for physics; real teleop data first, sim for augmentation.
+  Real2sim (scanning a room into the sim) comes last.
+- **Runtime:** inference runs on the laptop GPU and streams commands to the duck over Wi-Fi.
+
+| Done | # | Step | Math refresher | Required reading | Notes |
+|---|---|---|---|---|---|
+| [ ] | 16 | Convolution and patch embedding (im2col) | Convolution as a matmul | PMPP ch. 7 | |
+| [ ] | 17 | Small ViT image encoder | Patches as tokens, position embeddings | Dosovitskiy et al. 2020 | |
+| [ ] | 18 | Multimodal sequence + action heads (image, text, proprio tokens; regression + classification heads) | Multi-task losses, weighting | RT-1 / RT-2; Zhao et al. 2023 (ACT) | |
+| [ ] | 19 | Behavior cloning on terrain teleop episodes, matched against the PyTorch baseline | Behavior cloning, compounding error, action chunking | Black et al. 2024 (pi0); LeRobot docs | |
+| [ ] | 20 | Live inference: stream commands to terrain / the duck within a latency budget | Latency vs. control rate | | |
+
+Depends on terrain work that doesn't exist yet: a configurable output layer, duck control (sim
+first, then the real robot), and an episode recorder. Specs for 16+ are written after step 14,
+like every other step.
+
 ## Layout
 
 ```
