@@ -46,16 +46,27 @@ impl Tensor {
     /// All-zero, contiguous, row-major.
     pub fn zeros(shape: &[usize]) -> Tensor {
         let n: usize = shape.iter().product();
-        Tensor { data: vec![0.0; n], shape: shape.to_vec(), strides: row_major_strides(shape) }
+        Tensor {
+            data: vec![0.0; n],
+            shape: shape.to_vec(),
+            strides: row_major_strides(shape),
+        }
     }
 
     /// Wraps row-major `data` with `shape`. Errors if the lengths disagree.
     pub fn from_vec(data: Vec<f32>, shape: &[usize]) -> Result<Tensor, TensorError> {
         let expected: usize = shape.iter().product();
         if data.len() != expected {
-            return Err(TensorError::ShapeMismatch { expected, got: data.len() });
+            return Err(TensorError::ShapeMismatch {
+                expected,
+                got: data.len(),
+            });
         }
-        Ok(Tensor { data, shape: shape.to_vec(), strides: row_major_strides(shape) })
+        Ok(Tensor {
+            data,
+            shape: shape.to_vec(),
+            strides: row_major_strides(shape),
+        })
     }
 
     pub fn shape(&self) -> &[usize] {
@@ -87,7 +98,12 @@ impl Tensor {
         );
         let mut off = 0;
         for k in 0..idx.len() {
-            assert!(idx[k] < self.shape[k], "index {:?} out of bounds for shape {:?}", idx, self.shape);
+            assert!(
+                idx[k] < self.shape[k],
+                "index {:?} out of bounds for shape {:?}",
+                idx,
+                self.shape
+            );
             off += idx[k] * self.strides[k];
         }
         off
@@ -100,7 +116,12 @@ impl Tensor {
     /// 2-D transpose without copying data: consumes `self`, returns a view with swapped shape and strides.
     /// Panics if the tensor isn't 2-D.
     pub fn t(mut self) -> Tensor {
-        assert_eq!(self.shape.len(), 2, "t() needs a 2-D tensor, got shape {:?}", self.shape);
+        assert_eq!(
+            self.shape.len(),
+            2,
+            "t() needs a 2-D tensor, got shape {:?}",
+            self.shape
+        );
         self.shape.swap(0, 1);
         self.strides.swap(0, 1);
         self
@@ -131,6 +152,10 @@ impl Tensor {
                 idx[k] = 0;
             }
         }
-        Tensor { data, strides: row_major_strides(&self.shape), shape: self.shape }
+        Tensor {
+            data,
+            strides: row_major_strides(&self.shape),
+            shape: self.shape,
+        }
     }
 }
